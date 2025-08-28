@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Graph Plotter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f4f4f9;
+    }
+    canvas {
+      border: 1px solid #333;
+      margin-top: 15px;
+      background: #fff;
+    }
+    input, button {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h2> Graph Plotter</h2>
+  <p>Enter a function of <b>x</b> (e.g., <code>Math.sin(x)</code>, <code>x*x</code>, <code>Math.cos(x)</code>):</p>
+  <input type="text" id="functionInput" placeholder="Enter function like Math.sin(x)">
+  <button onclick="plotGraph()">Plot Graph</button>
+  
+  <br>
+  <canvas id="graphCanvas" width="600" height="400"></canvas>
+
+  <script>
+    function plotGraph() {
+      const canvas = document.getElementById("graphCanvas");
+      const ctx = canvas.getContext("2d");
+      const funcInput = document.getElementById("functionInput").value;
+
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw axes
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height / 2);
+      ctx.lineTo(canvas.width, canvas.height / 2); // x-axis
+      ctx.moveTo(canvas.width / 2, 0);
+      ctx.lineTo(canvas.width / 2, canvas.height); // y-axis
+      ctx.strokeStyle = "#333";
+      ctx.stroke();
+
+      ctx.beginPath();
+      let scale = 40; // scale for pixels per unit
+      let firstPoint = true;
+
+      for (let i = -canvas.width/2; i < canvas.width/2; i++) {
+        let x = i / scale; // convert to graph x
+        let y;
+        try {
+          y = eval(funcInput); // evaluate function
+        } catch (err) {
+          alert("Invalid function! Use valid JavaScript math expressions.");
+          return;
+        }
+        let canvasX = canvas.width/2 + i;
+        let canvasY = canvas.height/2 - y * scale;
+
+        if (firstPoint) {
+          ctx.moveTo(canvasX, canvasY);
+          firstPoint = false;
+        } else {
+          ctx.lineTo(canvasX, canvasY);
+        }
+      }
+
+      ctx.strokeStyle = "red";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  </script>
+</body>
+</html>
